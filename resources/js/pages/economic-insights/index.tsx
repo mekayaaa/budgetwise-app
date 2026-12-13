@@ -35,12 +35,24 @@ export default function EconomicInsights({
         1,
     );
 
+    const barColors = [
+        '#FEF3C7',
+        '#FDE68A',
+        '#FCD34D',
+        '#FBBF24',
+        '#F59E0B',
+        '#FDBA74',
+        '#FB923C',
+        '#F97316',
+        '#EA580C',
+        '#C2410C',
+    ];
+
     const formatCurrency = (value: number) =>
-        `₱${value.toLocaleString('en-PH', {
+        '\u20B1' + value.toLocaleString('en-PH', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
-        })}`;
-
+        });
     return (
         <>
             <Head title="Economic Insights" />
@@ -57,7 +69,7 @@ export default function EconomicInsights({
                 </div>
 
                 {!hasData || latestRate === null ? (
-                    <div className="rounded-xl border p-5">
+                    <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-5 dark:border-amber-900 dark:bg-amber-950/30">
                         <h2 className="font-semibold">
                             Inflation data unavailable
                         </h2>
@@ -69,7 +81,7 @@ export default function EconomicInsights({
                 ) : (
                     <>
                         <div className="grid gap-4 md:grid-cols-2">
-                            <div className="rounded-xl border p-5">
+                            <div className="rounded-xl border border-orange-200 bg-orange-100/95 p-5 dark:border-yellow-900 dark:bg-yellow-950/30">
                                 <p className="text-sm text-muted-foreground">
                                     Latest Annual Inflation Rate
                                 </p>
@@ -77,11 +89,11 @@ export default function EconomicInsights({
                                     {latestRate.toFixed(2)}%
                                 </h2>
                                 <p className="mt-2 text-sm text-muted-foreground">
-                                    Philippines · {latestInflation.year}
+                                    Philippines - {latestInflation?.year}
                                 </p>
                             </div>
 
-                            <div className="rounded-xl border p-5">
+                            <div className="rounded-xl border border-blue-200 bg-blue-100/70 p-5 dark:border-blue-900 dark:bg-blue-950/30">
                                 <p className="text-sm text-muted-foreground">
                                     Data Source
                                 </p>
@@ -94,7 +106,7 @@ export default function EconomicInsights({
                             </div>
                         </div>
 
-                        <section className="space-y-3 rounded-xl border p-5">
+                        <section className="space-y-3 rounded-xl border border-orange-200 bg-orange-50/60 p-5 dark:border-orange-900 dark:bg-orange-950/25">
                             <h2 className="text-lg font-semibold">
                                 1. The Value of Money
                             </h2>
@@ -112,7 +124,7 @@ export default function EconomicInsights({
                             </p>
                         </section>
 
-                        <section className="space-y-4 rounded-xl border p-5">
+                        <section className="space-y-4 rounded-xl border border-amber-200 bg-amber-50/60 p-5 dark:border-amber-900 dark:bg-amber-950/25">
                             <div>
                                 <h2 className="text-lg font-semibold">
                                     2. The Changing Economy
@@ -124,7 +136,7 @@ export default function EconomicInsights({
                             </div>
 
                             <div className="space-y-4">
-                                {recentData.map((item) => (
+                                {recentData.map((item, index) => (
                                     <div
                                         key={item.year}
                                         className="grid grid-cols-[50px_1fr_65px] items-center gap-3"
@@ -135,14 +147,13 @@ export default function EconomicInsights({
 
                                         <div className="h-4 overflow-hidden rounded-full bg-muted">
                                             <div
-                                                className="h-full rounded-full bg-primary"
+                                                className="h-full rounded-full"
                                                 style={{
                                                     width: `${Math.max(
-                                                        (item.inflation /
-                                                            maxRate) *
-                                                            100,
+                                                        (item.inflation / maxRate) * 100,
                                                         0,
                                                     )}%`,
+                                                    backgroundColor: barColors[index % barColors.length],
                                                 }}
                                             />
                                         </div>
@@ -160,7 +171,7 @@ export default function EconomicInsights({
                             </p>
                         </section>
 
-                        <section className="space-y-4 rounded-xl border p-5">
+                        <section className="space-y-4 rounded-xl border border-orange-200 bg-orange-50/60 p-5 dark:border-orange-900 dark:bg-orange-950/25">
                             <div>
                                 <h2 className="text-lg font-semibold">
                                     3. Your Money Through Time
@@ -176,7 +187,7 @@ export default function EconomicInsights({
                                     htmlFor="amount"
                                     className="mb-2 block text-sm font-medium"
                                 >
-                                    Enter an amount (₱)
+                                    Enter an amount (PHP)
                                 </label>
 
                                 <input
@@ -195,7 +206,7 @@ export default function EconomicInsights({
                             {estimatedFutureValue !== null &&
                                 Number(amount) >= 0 &&
                                 amount !== '' && (
-                                    <div className="rounded-lg bg-muted p-4">
+                                    <div className="rounded-lg bg-blue-100/70 p-4 dark:bg-blue-900/30">
                                         <p className="text-sm text-muted-foreground">
                                             Illustrative equivalent after one
                                             year of inflation
@@ -216,7 +227,7 @@ export default function EconomicInsights({
                                 )}
                         </section>
 
-                        <div className="rounded-xl border p-5">
+                        <div className="rounded-xl border border-yellow-300 bg-yellow-100/70 p-5 dark:border-yellow-900 dark:bg-yellow-950/30">
                             <h2 className="font-semibold">
                                 Important Note
                             </h2>
