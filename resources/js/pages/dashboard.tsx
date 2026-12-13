@@ -129,7 +129,7 @@ export default function Dashboard({
 
                         <a
                             href="/savings-goals"
-                            className="flex items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-medium transition hover:bg-muted"
+                            className="flex items-center justify-center gap-2 rounded-lg bg-orange-500 px-4 py-3 text-sm font-medium text-white transition hover:bg-orange-600"
                         >
                             <PiggyBank className="size-4" />
                             Add Savings Goal
