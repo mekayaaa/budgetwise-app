@@ -154,7 +154,7 @@ export default function Budgets({
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-3">
-                    <div className="rounded-xl border border-border bg-card p-5">
+                    <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-5 dark:border-blue-900 dark:bg-blue-950/30">
                         <p className="text-sm text-muted-foreground">
                             Total Budget
                         </p>
@@ -163,7 +163,7 @@ export default function Budgets({
                         </h2>
                     </div>
 
-                    <div className="rounded-xl border border-border bg-card p-5">
+                    <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-5 dark:border-rose-900 dark:bg-rose-950/30">
                         <p className="text-sm text-muted-foreground">
                             Total Spent
                         </p>
@@ -172,7 +172,7 @@ export default function Budgets({
                         </h2>
                     </div>
 
-                    <div className="rounded-xl border border-border bg-card p-5">
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-5 dark:border-emerald-900 dark:bg-emerald-950/30">
                         <p className="text-sm text-muted-foreground">
                             Remaining Budget
                         </p>
@@ -184,7 +184,7 @@ export default function Budgets({
 
                 <form
                     onSubmit={submit}
-                    className="space-y-4 rounded-xl border border-border bg-card p-5"
+                    className="space-y-4 rounded-xl border border-orange-200 bg-orange-50/60 p-5 dark:border-orange-900 dark:bg-orange-950/25"
                 >
                     <h2 className="text-lg font-semibold">
                         {editingId ? 'Edit Budget' : 'Create Monthly Budget'}
@@ -273,7 +273,7 @@ export default function Budgets({
                     </h2>
 
                     {budgets.length === 0 ? (
-                        <div className="rounded-xl border border-border bg-card p-8 text-center">
+                        <div className="rounded-xl border border-orange-200 bg-orange-50/60 p-8 text-center dark:border-orange-900 dark:bg-orange-950/25">
                             <p className="text-muted-foreground">
                                 No budgets created for this month yet.
                             </p>
@@ -292,7 +292,7 @@ export default function Budgets({
                             return (
                                 <div
                                     key={budget.id}
-                                    className="space-y-4 rounded-xl border border-border bg-card p-5"
+                                    className="space-y-4 rounded-xl border border-orange-200 bg-orange-50/60 p-5 dark:border-orange-900 dark:bg-orange-950/25"
                                 >
                                     <div className="flex flex-wrap items-center justify-between gap-3">
                                         <div>

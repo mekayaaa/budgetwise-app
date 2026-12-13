@@ -105,7 +105,7 @@ export default function Transactions({
 
                 <form
                     onSubmit={submit}
-                    className="space-y-4 rounded-xl border border-border bg-card p-5"
+                    className="space-y-4 rounded-xl border border-orange-200 bg-orange-50/60 p-5 dark:border-orange-900 dark:bg-orange-950/25"
                 >
                     <h2 className="text-lg font-semibold">
                         {editingId ? 'Edit Transaction' : 'Add Transaction'}
@@ -232,8 +232,8 @@ export default function Transactions({
                     </div>
                 </form>
 
-                <div className="overflow-hidden rounded-xl border border-border bg-card">
-                    <div className="flex items-center justify-between border-b border-border p-5">
+                <div className="overflow-hidden rounded-xl border border-orange-200 bg-orange-50/60 dark:border-orange-900 dark:bg-orange-950/25">
+                    <div className="flex items-center justify-between border-b border-orange-200 p-5 dark:border-orange-900">
                         <h2 className="font-semibold">Transaction History</h2>
                         <span className="text-sm text-muted-foreground">
                             {transactions.total} records
@@ -247,7 +247,7 @@ export default function Transactions({
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full text-left text-sm">
-                                <thead className="bg-muted/50">
+                                <thead className="bg-orange-100/70 dark:bg-orange-900/30">
                                     <tr>
                                         <th className="p-4">Date</th>
                                         <th className="p-4">Description</th>

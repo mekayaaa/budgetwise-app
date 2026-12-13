@@ -148,14 +148,14 @@ export default function SavingsGoals({ goals }: PageProps) {
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2">
-                    <div className="rounded-xl border p-5">
+                    <div className="rounded-xl border border-red-500 bg-red-100/95 p-5 dark:border-red-900 dark:bg-red-950/30">
                         <p className="text-sm text-muted-foreground">Total Target</p>
                         <h2 className="mt-2 text-2xl font-bold">
                             {formatMoney(totalTarget)}
                         </h2>
                     </div>
 
-                    <div className="rounded-xl border p-5">
+                    <div className="rounded-xl border border-green-500 bg-green-100/95 p-5 dark:border-green-900 dark:bg-green-950/30">
                         <p className="text-sm text-muted-foreground">Total Saved</p>
                         <h2 className="mt-2 text-2xl font-bold text-green-600">
                             {formatMoney(totalSaved)}
@@ -163,7 +163,7 @@ export default function SavingsGoals({ goals }: PageProps) {
                     </div>
                 </div>
 
-                <form onSubmit={submit} className="space-y-4 rounded-xl border p-5">
+                <form onSubmit={submit} className="space-y-4 rounded-xl border border-orange-300 bg-orange-50/60 p-5 dark:border-orange-900 dark:bg-orange-950/25">
                     <h2 className="text-lg font-semibold">
                         {editingGoal ? 'Edit Savings Goal' : 'Create Savings Goal'}
                     </h2>
@@ -243,7 +243,7 @@ export default function SavingsGoals({ goals }: PageProps) {
                         <button
                             type="submit"
                             disabled={processing}
-                            className="rounded-lg bg-primary px-5 py-2 text-primary-foreground disabled:opacity-50"
+                            className="rounded-lg bg-green-900/90 px-5 py-2 text-white disabled:opacity-50 border border-green-100"
                         >
                             {processing
                                 ? 'Saving...'
@@ -288,7 +288,7 @@ export default function SavingsGoals({ goals }: PageProps) {
                                 return (
                                     <div
                                         key={goal.id}
-                                        className="space-y-4 rounded-xl border p-5"
+                                        className="space-y-4 rounded-xl border border-orange-200 bg-orange-50/60 p-5 dark:border-orange-900 dark:bg-orange-950/25"
                                     >
                                         <div className="flex items-start justify-between gap-3">
                                             <div>
@@ -329,7 +329,7 @@ export default function SavingsGoals({ goals }: PageProps) {
                                         {addingMoneyGoal === goal.id && (
                                             <form
                                                 onSubmit={(event) => addMoney(event, goal.id)}
-                                                className="space-y-2 rounded-lg border p-3"
+                                                className="space-y-2 rounded-lg border border-orange-200 bg-orange-100/70 p-3 dark:border-orange-900 dark:bg-orange-950/30"
                                             >
                                                 <label className="block text-sm font-medium">
                                                     Amount to add
@@ -371,7 +371,7 @@ export default function SavingsGoals({ goals }: PageProps) {
                                             </form>
                                         )}
 
-                                        <details className="rounded-lg border p-3">
+                                        <details className="rounded-lg border border-orange-200 bg-orange-100/70 p-3 dark:border-orange-900 dark:bg-orange-950/30">
                                             <summary className="cursor-pointer text-sm font-medium">
                                                 Contribution history ({goal.contributions?.length ?? 0})
                                             </summary>
@@ -414,7 +414,7 @@ export default function SavingsGoals({ goals }: PageProps) {
                                                             : goal.id,
                                                     );
                                                 }}
-                                                className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground"
+                                                className="rounded-lg bg-green-900/90 px-5 py-2 text-white disabled:opacity-50 border border-green-100"
                                             >
                                                 {addingMoneyGoal === goal.id
                                                     ? 'Cancel Add Money'
@@ -424,7 +424,7 @@ export default function SavingsGoals({ goals }: PageProps) {
                                             <button
                                                 type="button"
                                                 onClick={() => startEdit(goal)}
-                                                className="rounded-lg border px-4 py-2 text-sm"
+                                                className="rounded-lg bg-orange-600/80 px-5 py-2 text-white disabled:opacity-50 border border-orange-100"
                                             >
                                                 Edit
                                             </button>
@@ -432,7 +432,7 @@ export default function SavingsGoals({ goals }: PageProps) {
                                             <button
                                                 type="button"
                                                 onClick={() => deleteGoal(goal.id)}
-                                                className="rounded-lg border border-red-300 px-4 py-2 text-sm text-red-600"
+                                                className="rounded-lg bg-red-700/95 px-5 py-2 text-white disabled:opacity-50 border border-red-100"
                                             >
                                                 Delete
                                             </button>
