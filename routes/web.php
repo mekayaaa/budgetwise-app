@@ -3,6 +3,7 @@
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\SavingsGoalController;
+use App\Http\Controllers\EconomicInsightController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -18,6 +19,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->only(['index', 'store', 'update', 'destroy']);
     Route::post('savings-goals/{savingsGoal}/contributions', [SavingsGoalController::class, 'storeContribution'])
         ->name('savings-goals.contributions.store');
+    Route::get('/economic-insights', [EconomicInsightController::class, 'index'])
+        ->name('economic-insights.index');
 });
 
 require __DIR__.'/settings.php';

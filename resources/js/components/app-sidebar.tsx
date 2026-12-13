@@ -3,9 +3,10 @@ import {
     BookOpen,
     FolderGit2,
     LayoutGrid,
-    PiggyBank,
     Receipt,
     Wallet,
+    PiggyBank,
+    TrendingUp,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -43,6 +44,11 @@ const mainNavItems: NavItem[] = [
         title: 'Savings Goals',
         href: '/savings-goals',
         icon: PiggyBank,
+    },
+    {
+        title: 'Economic Insights',
+        href: '/economic-insights',
+        icon: TrendingUp,
     },
 ];
 
