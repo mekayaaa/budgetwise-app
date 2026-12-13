@@ -1,3 +1,4 @@
+
 import { Head } from '@inertiajs/react';
 import { dashboard } from '@/routes';
 import {
@@ -84,6 +85,8 @@ export default function Dashboard({
             <Head title="Dashboard" />
 
             <div className="flex flex-col gap-6 p-4 md:p-6">
+
+                {/* Welcome */}
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight">
                         Welcome to BudgetWise
@@ -93,7 +96,7 @@ export default function Dashboard({
                     </p>
                 </div>
 
-                                {/* Quick Actions */}
+                {/* Quick Actions */}
                 <section className="rounded-xl border bg-card p-5">
                     <h2 className="mb-4 text-lg font-semibold">
                         Quick Actions
@@ -136,6 +139,7 @@ export default function Dashboard({
 
                 {/* Financial Summary */}
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+
                     <div className="rounded-xl border bg-card p-5">
                         <div className="flex items-center justify-between">
                             <p className="text-sm text-muted-foreground">
@@ -143,9 +147,11 @@ export default function Dashboard({
                             </p>
                             <Wallet className="size-5 text-primary" />
                         </div>
+
                         <h2 className="mt-3 text-2xl font-bold">
                             {currency(summary.balance)}
                         </h2>
+
                         <p className="mt-2 text-xs text-muted-foreground">
                             Total income minus total expenses
                         </p>
@@ -158,9 +164,11 @@ export default function Dashboard({
                             </p>
                             <TrendingUp className="size-5 text-green-500" />
                         </div>
+
                         <h2 className="mt-3 text-2xl font-bold text-green-500">
                             {currency(summary.totalIncome)}
                         </h2>
+
                         <p className="mt-2 text-xs text-muted-foreground">
                             All recorded income
                         </p>
@@ -173,9 +181,11 @@ export default function Dashboard({
                             </p>
                             <TrendingDown className="size-5 text-red-500" />
                         </div>
+
                         <h2 className="mt-3 text-2xl font-bold text-red-500">
                             {currency(summary.totalExpenses)}
                         </h2>
+
                         <p className="mt-2 text-xs text-muted-foreground">
                             All recorded expenses
                         </p>
@@ -210,6 +220,7 @@ export default function Dashboard({
                                             )}%`,
                                         }}
                                     />
+
                                     <div
                                         title={`Expenses: ${currency(item.expenses)}`}
                                         className="w-1/3 max-w-8 rounded-t-md bg-red-500"
@@ -221,6 +232,7 @@ export default function Dashboard({
                                         }}
                                     />
                                 </div>
+
                                 <span className="text-xs text-muted-foreground">
                                     {item.month}
                                 </span>
@@ -233,6 +245,7 @@ export default function Dashboard({
                             <span className="size-3 rounded-sm bg-green-500" />
                             Income
                         </span>
+
                         <span className="flex items-center gap-2">
                             <span className="size-3 rounded-sm bg-red-500" />
                             Expenses
@@ -242,6 +255,8 @@ export default function Dashboard({
 
                 {/* Recent Transactions and Budgets */}
                 <div className="grid gap-6 xl:grid-cols-2">
+
+                    {/* Recent Transactions */}
                     <section className="rounded-xl border bg-card p-5">
                         <div className="mb-4 flex items-center justify-between gap-3">
                             <div className="flex items-center gap-2">
@@ -251,13 +266,13 @@ export default function Dashboard({
                                 </h2>
                             </div>
 
-    <a
-        href="/transactions"
-        className="text-sm font-medium text-primary hover:underline"
-    >
-        View All →
-    </a>
-</div>
+                            <a
+                                href="/transactions"
+                                className="text-sm font-medium text-primary hover:underline"
+                            >
+                                View All →
+                            </a>
+                        </div>
 
                         {recentTransactions.length === 0 ? (
                             <p className="py-8 text-center text-sm text-muted-foreground">
@@ -276,6 +291,7 @@ export default function Dashboard({
                                                     transaction.category?.name ||
                                                     'Transaction'}
                                             </p>
+
                                             <p className="text-xs text-muted-foreground">
                                                 {transaction.category?.name ||
                                                     'Uncategorized'}{' '}
@@ -309,6 +325,7 @@ export default function Dashboard({
                         )}
                     </section>
 
+                    {/* Budget Overview */}
                     <section className="rounded-xl border bg-card p-5">
                         <div className="mb-4 flex items-center gap-2">
                             <Target className="size-5 text-primary" />
@@ -329,26 +346,47 @@ export default function Dashboard({
                                             <span className="font-medium">
                                                 {budget.category}
                                             </span>
+
                                             <span className="text-muted-foreground">
                                                 {currency(budget.spent)} /{' '}
                                                 {currency(budget.amount)}
                                             </span>
                                         </div>
+
                                         <div className="h-2 overflow-hidden rounded-full bg-muted">
                                             <div
                                                 className={`h-full rounded-full ${
                                                     budget.percentage >= 100
                                                         ? 'bg-red-500'
-                                                        : 'bg-primary'
+                                                        : budget.percentage >= 80
+                                                          ? 'bg-yellow-500'
+                                                          : 'bg-primary'
                                                 }`}
                                                 style={{
                                                     width: `${budget.percentage}%`,
                                                 }}
                                             />
                                         </div>
-                                        <p className="mt-1 text-xs text-muted-foreground">
-                                            {currency(budget.remaining)} remaining
-                                        </p>
+
+                                        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                                            <p className="text-xs text-muted-foreground">
+                                                {currency(budget.remaining)} remaining
+                                            </p>
+
+                                            {budget.percentage >= 100 ? (
+                                                <span className="rounded-full bg-red-500/10 px-2 py-1 text-xs font-medium text-red-500">
+                                                    Budget exceeded
+                                                </span>
+                                            ) : budget.percentage >= 80 ? (
+                                                <span className="rounded-full bg-yellow-500/10 px-2 py-1 text-xs font-medium text-yellow-600">
+                                                    Approaching limit
+                                                </span>
+                                            ) : (
+                                                <span className="rounded-full bg-green-500/10 px-2 py-1 text-xs font-medium text-green-600">
+                                                    On track
+                                                </span>
+                                            )}
+                                        </div>
                                     </div>
                                 ))}
                             </div>
@@ -379,14 +417,17 @@ export default function Dashboard({
                                     <h3 className="font-medium">
                                         {goal.title}
                                     </h3>
+
                                     <div className="mt-3 flex justify-between text-sm">
                                         <span>
                                             {currency(goal.current_amount)}
                                         </span>
+
                                         <span className="text-muted-foreground">
                                             {currency(goal.target_amount)}
                                         </span>
                                     </div>
+
                                     <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
                                         <div
                                             className="h-full rounded-full bg-primary"
@@ -395,6 +436,7 @@ export default function Dashboard({
                                             }}
                                         />
                                     </div>
+
                                     <p className="mt-2 text-xs text-muted-foreground">
                                         {goal.percentage.toFixed(1)}% completed
                                     </p>
