@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\SavingsGoal;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -14,6 +15,7 @@ class SavingsGoalController extends Controller
     {
         $goals = request()->user()
             ->savingsGoals()
+            ->with(['contributions' => fn ($query) => $query->latest()])
             ->latest()
             ->get();
 
@@ -31,7 +33,19 @@ class SavingsGoalController extends Controller
             'target_date' => ['nullable', 'date'],
         ]);
 
-        $request->user()->savingsGoals()->create($validated);
+        DB::transaction(function () use ($request, $validated): void {
+            $goal = $request->user()->savingsGoals()->create([
+                ...$validated,
+                'current_amount' => $validated['current_amount'] ?? 0,
+            ]);
+
+            if ((float) $goal->current_amount > 0) {
+                $goal->contributions()->create([
+                    'amount' => $goal->current_amount,
+                    'note' => 'Starting savings',
+                ]);
+            }
+        });
 
         return redirect()->route('savings-goals.index')
             ->with('success', 'Savings goal created successfully.');
@@ -46,7 +60,6 @@ class SavingsGoalController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'target_amount' => ['required', 'numeric', 'min:0.01'],
-            'current_amount' => ['required', 'numeric', 'min:0'],
             'target_date' => ['nullable', 'date'],
         ]);
 
@@ -54,6 +67,28 @@ class SavingsGoalController extends Controller
 
         return redirect()->route('savings-goals.index')
             ->with('success', 'Savings goal updated successfully.');
+    }
+
+    public function storeContribution(Request $request, SavingsGoal $savingsGoal): RedirectResponse
+    {
+        $goal = $request->user()
+            ->savingsGoals()
+            ->findOrFail($savingsGoal->id);
+
+        $validated = $request->validate([
+            'amount' => ['required', 'numeric', 'min:0.01'],
+        ]);
+
+        DB::transaction(function () use ($goal, $validated): void {
+            $goal->contributions()->create([
+                'amount' => $validated['amount'],
+            ]);
+
+            $goal->increment('current_amount', $validated['amount']);
+        });
+
+        return redirect()->route('savings-goals.index')
+            ->with('success', 'Money added to your savings goal.');
     }
 
     public function destroy(Request $request, SavingsGoal $savingsGoal): RedirectResponse

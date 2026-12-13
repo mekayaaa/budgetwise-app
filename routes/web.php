@@ -16,6 +16,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->only(['index', 'store', 'update', 'destroy']);
     Route::resource('savings-goals', SavingsGoalController::class)
         ->only(['index', 'store', 'update', 'destroy']);
+    Route::post('savings-goals/{savingsGoal}/contributions', [SavingsGoalController::class, 'storeContribution'])
+        ->name('savings-goals.contributions.store');
 });
 
 require __DIR__.'/settings.php';

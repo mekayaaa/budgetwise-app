@@ -8,6 +8,14 @@ type SavingsGoal = {
     target_amount: number;
     current_amount: number;
     target_date: string | null;
+    contributions: Contribution[];
+};
+
+type Contribution = {
+    id: number;
+    amount: number | string;
+    note: string | null;
+    created_at: string;
 };
 
 type PageProps = {
@@ -16,6 +24,7 @@ type PageProps = {
 
 export default function SavingsGoals({ goals }: PageProps) {
     const [editingGoal, setEditingGoal] = useState<number | null>(null);
+    const [addingMoneyGoal, setAddingMoneyGoal] = useState<number | null>(null);
 
     const { data, setData, post, put, processing, errors, reset } = useForm({
         title: '',
@@ -23,6 +32,21 @@ export default function SavingsGoals({ goals }: PageProps) {
         current_amount: '0',
         target_date: '',
     });
+
+    const {
+        data: contributionData,
+        setData: setContributionData,
+        post: postContribution,
+        processing: contributionProcessing,
+        errors: contributionErrors,
+        reset: resetContribution,
+    } = useForm({ amount: '' });
+
+    const formatMoney = (amount: number) =>
+        `\u20B1${amount.toLocaleString('en-PH', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        })}`;
 
     const totalTarget = goals.reduce(
         (total, goal) => total + Number(goal.target_amount),
@@ -84,6 +108,18 @@ export default function SavingsGoals({ goals }: PageProps) {
         if (confirm('Are you sure you want to delete this savings goal?')) {
             router.delete(`/savings-goals/${id}`);
         }
+    };
+
+    const addMoney = (event: React.FormEvent, goalId: number) => {
+        event.preventDefault();
+
+        postContribution(`/savings-goals/${goalId}/contributions`, {
+            preserveScroll: true,
+            onSuccess: () => {
+                resetContribution();
+                setAddingMoneyGoal(null);
+            },
+        });
     };
 
     return (
@@ -178,6 +214,7 @@ export default function SavingsGoals({ goals }: PageProps) {
                                 type="number"
                                 min="0"
                                 step="0.01"
+                                disabled={!!editingGoal}
                                 value={data.current_amount}
                                 onChange={(e) =>
                                     setData('current_amount', e.target.value)
@@ -256,6 +293,7 @@ export default function SavingsGoals({ goals }: PageProps) {
                             {goals.map((goal) => {
                                 const target = Number(goal.target_amount);
                                 const saved = Number(goal.current_amount);
+                                const remaining = Math.max(target - saved, 0);
                                 const progress =
                                     target > 0
                                         ? Math.min((saved / target) * 100, 100)
@@ -303,7 +341,91 @@ export default function SavingsGoals({ goals }: PageProps) {
                                             </span>
                                         </div>
 
-                                        <div className="flex gap-2">
+                                        <div className="flex items-center justify-between gap-2 text-sm">
+                                            <span className="text-muted-foreground">Remaining</span>
+                                            <span className="font-medium">{formatMoney(remaining)}</span>
+                                        </div>
+
+                                        {addingMoneyGoal === goal.id && (
+                                            <form
+                                                onSubmit={(event) => addMoney(event, goal.id)}
+                                                className="space-y-2 rounded-lg border p-3"
+                                            >
+                                                <label className="block text-sm font-medium">
+                                                    Amount to add
+                                                </label>
+                                                <div className="flex gap-2">
+                                                    <input
+                                                        type="number"
+                                                        min="0.01"
+                                                        step="0.01"
+                                                        value={contributionData.amount}
+                                                        onChange={(event) =>
+                                                            setContributionData('amount', event.target.value)
+                                                        }
+                                                        className="min-w-0 flex-1 rounded-lg border bg-background p-2"
+                                                        placeholder="Enter amount"
+                                                        required
+                                                    />
+                                                    <button
+                                                        type="submit"
+                                                        disabled={contributionProcessing}
+                                                        className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
+                                                    >
+                                                        {contributionProcessing ? 'Saving...' : 'Save'}
+                                                    </button>
+                                                </div>
+                                                {contributionErrors.amount && (
+                                                    <p className="text-sm text-red-500">
+                                                        {contributionErrors.amount}
+                                                    </p>
+                                                )}
+                                            </form>
+                                        )}
+
+                                        <details className="rounded-lg border p-3">
+                                            <summary className="cursor-pointer text-sm font-medium">
+                                                Contribution history ({goal.contributions.length})
+                                            </summary>
+                                            {goal.contributions.length === 0 ? (
+                                                <p className="mt-3 text-sm text-muted-foreground">
+                                                    No contributions recorded yet.
+                                                </p>
+                                            ) : (
+                                                <ul className="mt-3 divide-y">
+                                                    {goal.contributions.map((contribution) => (
+                                                        <li
+                                                            key={contribution.id}
+                                                            className="flex justify-between gap-3 py-2 text-sm"
+                                                        >
+                                                            <span>
+                                                                {contribution.note || 'Contribution'}
+                                                                <span className="ml-2 text-muted-foreground">
+                                                                    {new Date(contribution.created_at).toLocaleDateString()}
+                                                                </span>
+                                                            </span>
+                                                            <span className="shrink-0 font-medium">
+                                                                {formatMoney(Number(contribution.amount))}
+                                                            </span>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            )}
+                                        </details>
+
+                                        <div className="flex flex-wrap gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    resetContribution();
+                                                    setAddingMoneyGoal(
+                                                        addingMoneyGoal === goal.id ? null : goal.id,
+                                                    );
+                                                }}
+                                                className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground"
+                                            >
+                                                {addingMoneyGoal === goal.id ? 'Cancel Add Money' : 'Add Money'}
+                                            </button>
                                             <button
                                                 type="button"
                                                 onClick={() => startEdit(goal)}
