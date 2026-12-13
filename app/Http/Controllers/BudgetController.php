@@ -78,7 +78,10 @@ class BudgetController extends Controller
             ]
         );
 
-        return redirect()->route('budgets.index')
+        return redirect()->route('budgets.index', [
+            'month' => $validated['month'],
+            'year' => $validated['year'],
+        ])
             ->with('success', 'Budget saved successfully.');
     }
 
@@ -106,9 +109,14 @@ class BudgetController extends Controller
             ->budgets()
             ->findOrFail($budget->id);
 
+        $month = $budget->month;
+        $year = $budget->year;
         $budget->delete();
 
-        return redirect()->route('budgets.index')
+        return redirect()->route('budgets.index', [
+            'month' => $month,
+            'year' => $year,
+        ])
             ->with('success', 'Budget deleted successfully.');
     }
 }
