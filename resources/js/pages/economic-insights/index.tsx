@@ -106,7 +106,7 @@ export default function EconomicInsights({
                             </div>
                         </div>
 
-                        <section className="space-y-3 rounded-xl border border-orange-200 bg-orange-50/60 p-5 dark:border-orange-900 dark:bg-orange-950/25">
+                        <section className="space-y-3 rounded-xl border border-red-500 bg-red-100/90 p-5 dark:border-red-900 dark:bg-red-950/25">
                             <h2 className="text-lg font-semibold">
                                 1. The Value of Money
                             </h2>
