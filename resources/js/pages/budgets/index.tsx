@@ -61,13 +61,23 @@ export default function Budgets({
         if (editingId) {
             put(`/budgets/${editingId}`, {
                 onSuccess: () => {
-                    reset();
+                    setData({
+                        category_id: '',
+                        amount: '',
+                        month: month.toString(),
+                        year: year.toString(),
+                    });
                     setEditingId(null);
                 },
             });
         } else {
             post('/budgets', {
-                onSuccess: () => reset(),
+                onSuccess: () => setData({
+                    category_id: '',
+                    amount: '',
+                    month: month.toString(),
+                    year: year.toString(),
+                }),
             });
         }
     }
@@ -94,6 +104,8 @@ export default function Budgets({
     }
 
     function changeMonth(value: number) {
+        setData('month', value.toString());
+        setData('year', year.toString());
         router.get('/budgets', {
             month: value,
             year,
