@@ -1,8 +1,10 @@
 import { Form } from '@inertiajs/react';
+import { AlertTriangle, LoaderCircle } from 'lucide-react';
 import { useRef } from 'react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import { showActionFeedback } from '@/components/action-feedback';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import {
@@ -39,27 +41,45 @@ export default function DeleteUser() {
                         <Button
                             variant="destructive"
                             data-test="delete-user-button"
+                            className="transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
                         >
                             Delete account
                         </Button>
                     </DialogTrigger>
                     <DialogContent>
-                        <DialogTitle>
-                            Are you sure you want to delete your account?
-                        </DialogTitle>
-                        <DialogDescription>
-                            Once your account is deleted, all of its resources
-                            and data will also be permanently deleted. Please
-                            enter your password to confirm you would like to
-                            permanently delete your account.
-                        </DialogDescription>
+                        <div className="flex items-start gap-3">
+                            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-950 dark:text-red-300">
+                                <AlertTriangle
+                                    className="size-5"
+                                    aria-hidden="true"
+                                />
+                            </span>
+                            <div className="space-y-2">
+                                <DialogTitle>Are you sure?</DialogTitle>
+                                <DialogDescription>
+                                    Once your account is deleted, all of its
+                                    resources and data will also be permanently
+                                    deleted. Please enter your password to
+                                    confirm you would like to permanently delete
+                                    your account.
+                                </DialogDescription>
+                            </div>
+                        </div>
 
                         <Form
                             {...ProfileController.destroy.form()}
                             options={{
                                 preserveScroll: true,
                             }}
-                            onError={() => passwordInput.current?.focus()}
+                            onError={() => {
+                                passwordInput.current?.focus();
+                            }}
+                            onSuccess={() =>
+                                showActionFeedback(
+                                    'success',
+                                    'Your account has been deleted.',
+                                )
+                            }
                             resetOnSuccess
                             className="space-y-6"
                         >
@@ -91,6 +111,7 @@ export default function DeleteUser() {
                                                 onClick={() =>
                                                     resetAndClearErrors()
                                                 }
+                                                className="transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
                                             >
                                                 Cancel
                                             </Button>
@@ -100,11 +121,16 @@ export default function DeleteUser() {
                                             variant="destructive"
                                             disabled={processing}
                                             asChild
+                                            className="transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
                                         >
                                             <button
                                                 type="submit"
                                                 data-test="confirm-delete-user-button"
+                                                className="inline-flex items-center gap-2"
                                             >
+                                                {processing && (
+                                                    <LoaderCircle className="size-4 animate-spin" />
+                                                )}
                                                 Delete account
                                             </button>
                                         </Button>

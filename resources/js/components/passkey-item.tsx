@@ -1,28 +1,39 @@
 import { KeyRound, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { ConfirmDeleteDialog } from '@/components/confirm-delete-dialog';
 import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
+    showActionFeedback,
+    showFormError,
+} from '@/components/action-feedback';
 import type { Passkey } from '@/types/auth';
 
 type Props = {
     passkey: Passkey;
-    onDelete: (id: number, onError: () => void) => void;
+    onDelete: (
+        id: number,
+        callbacks: {
+            onError: (errors: Record<string, string>) => void;
+            onSuccess: () => void;
+            onFinish: () => void;
+        },
+    ) => void;
 };
 
 export default function PasskeyItem({ passkey, onDelete }: Props) {
     const [isDeleting, setIsDeleting] = useState(false);
+    const [dialogOpen, setDialogOpen] = useState(false);
 
     const handleDelete = () => {
+        if (isDeleting) return;
         setIsDeleting(true);
-        onDelete(passkey.id, () => setIsDeleting(false));
+        onDelete(passkey.id, {
+            onError: showFormError,
+            onSuccess: () => {
+                setDialogOpen(false);
+                showActionFeedback('success', 'Passkey removed successfully.');
+            },
+            onFinish: () => setIsDeleting(false),
+        });
     };
 
     return (
@@ -56,38 +67,22 @@ export default function PasskeyItem({ passkey, onDelete }: Props) {
                 </div>
             </div>
 
-            <Dialog>
-                <DialogTrigger asChild>
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                        <span className="sr-only">Remove</span>
-                    </Button>
-                </DialogTrigger>
-                <DialogContent>
-                    <DialogTitle>Remove passkey</DialogTitle>
-                    <DialogDescription>
-                        Are you sure you want to remove the "{passkey.name}"
-                        passkey? You will no longer be able to use it to sign
-                        in.
-                    </DialogDescription>
-                    <DialogFooter className="gap-2">
-                        <DialogClose asChild>
-                            <Button variant="secondary">Cancel</Button>
-                        </DialogClose>
-                        <Button
-                            variant="destructive"
-                            onClick={handleDelete}
-                            disabled={isDeleting}
-                        >
-                            {isDeleting ? 'Removing...' : 'Remove passkey'}
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+            <button
+                type="button"
+                onClick={() => setDialogOpen(true)}
+                className="rounded-md p-2 text-destructive transition-all duration-150 hover:scale-[1.05] hover:bg-destructive/10 active:scale-[0.97]"
+                aria-label={`Remove ${passkey.name} passkey`}
+            >
+                <Trash2 className="size-4" />
+            </button>
+            <ConfirmDeleteDialog
+                open={dialogOpen}
+                onOpenChange={setDialogOpen}
+                title="Remove this passkey?"
+                description={`The “${passkey.name}” passkey will be removed and can no longer be used to sign in.`}
+                processing={isDeleting}
+                onConfirm={handleDelete}
+            />
         </div>
     );
 }

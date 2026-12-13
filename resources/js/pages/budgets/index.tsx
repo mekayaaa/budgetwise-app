@@ -1,6 +1,12 @@
-
 import { Head, router, useForm } from '@inertiajs/react';
-import { useState } from 'react';
+import { LoaderCircle } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { ConfirmDeleteDialog } from '@/components/confirm-delete-dialog';
+import {
+    showActionFeedback,
+    showFormError,
+    showRequestFailure,
+} from '@/components/action-feedback';
 
 type Category = {
     id: number;
@@ -25,9 +31,18 @@ type PageProps = {
 };
 
 const monthNames = [
-    'January', 'February', 'March', 'April',
-    'May', 'June', 'July', 'August',
-    'September', 'October', 'November', 'December',
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
 ];
 
 export default function Budgets({
@@ -37,26 +52,53 @@ export default function Budgets({
     year,
 }: PageProps) {
     const [editingId, setEditingId] = useState<number | null>(null);
+    const [deleteId, setDeleteId] = useState<number | null>(null);
+    const [deleting, setDeleting] = useState(false);
+    const [validationErrors, setValidationErrors] = useState<
+        Partial<Record<'category_id' | 'amount', string>>
+    >({});
+    const formRef = useRef<HTMLFormElement>(null);
+    const submittingRef = useRef(false);
+    const deletingRef = useRef(false);
 
-    const { data, setData, post, put, processing, errors, reset } = useForm({
-        category_id: '',
-        amount: '',
-        month: month.toString(),
-        year: year.toString(),
-    });
+    const { data, setData, post, put, processing, errors, reset, clearErrors } =
+        useForm({
+            category_id: '',
+            amount: '',
+            month: month.toString(),
+            year: year.toString(),
+        });
 
     const totalBudget = budgets.reduce(
-        (total, budget) => total + budget.amount, 0,
+        (total, budget) => total + budget.amount,
+        0,
     );
 
     const totalSpent = budgets.reduce(
-        (total, budget) => total + budget.spent, 0,
+        (total, budget) => total + budget.spent,
+        0,
     );
 
     const totalRemaining = totalBudget - totalSpent;
 
     function submit(e: React.FormEvent) {
         e.preventDefault();
+        if (submittingRef.current) return;
+
+        const amount = Number(data.amount);
+        const nextErrors: typeof validationErrors = {};
+        if (!editingId && !data.category_id) {
+            nextErrors.category_id = 'Please choose an expense category.';
+        }
+        if (!Number.isFinite(amount) || amount <= 0) {
+            nextErrors.amount =
+                'Enter a valid budget amount greater than zero.';
+        }
+        setValidationErrors(nextErrors);
+        if (Object.keys(nextErrors).length > 0) {
+            return;
+        }
+        submittingRef.current = true;
 
         if (editingId) {
             put(`/budgets/${editingId}`, {
@@ -68,38 +110,76 @@ export default function Budgets({
                         year: year.toString(),
                     });
                     setEditingId(null);
+                    showActionFeedback(
+                        'success',
+                        'Budget updated successfully.',
+                    );
+                },
+                onHttpException: showRequestFailure,
+                onNetworkError: showRequestFailure,
+                onFinish: () => {
+                    submittingRef.current = false;
                 },
             });
         } else {
             post('/budgets', {
-                onSuccess: () => setData({
-                    category_id: '',
-                    amount: '',
-                    month: month.toString(),
-                    year: year.toString(),
-                }),
+                onSuccess: () => {
+                    setData({
+                        category_id: '',
+                        amount: '',
+                        month: month.toString(),
+                        year: year.toString(),
+                    });
+                    showActionFeedback('success', 'Budget saved successfully.');
+                },
+                onHttpException: showRequestFailure,
+                onNetworkError: showRequestFailure,
+                onFinish: () => {
+                    submittingRef.current = false;
+                },
             });
         }
     }
 
     function editBudget(budget: Budget) {
         setEditingId(budget.id);
+        setValidationErrors({});
         setData({
             category_id: budget.category_id.toString(),
             amount: budget.amount.toString(),
             month: month.toString(),
             year: year.toString(),
         });
+        requestAnimationFrame(() =>
+            formRef.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center',
+            }),
+        );
     }
 
-    function deleteBudget(id: number) {
-        if (window.confirm('Are you sure you want to delete this budget?')) {
-            router.delete(`/budgets/${id}`);
-        }
+    function deleteBudget() {
+        if (deleteId === null || deletingRef.current) return;
+        deletingRef.current = true;
+
+        router.delete(`/budgets/${deleteId}`, {
+            onStart: () => setDeleting(true),
+            onSuccess: () =>
+                showActionFeedback('success', 'Budget deleted successfully.'),
+            onError: showFormError,
+            onHttpException: showRequestFailure,
+            onNetworkError: showRequestFailure,
+            onFinish: () => {
+                setDeleting(false);
+                deletingRef.current = false;
+                setDeleteId(null);
+            },
+        });
     }
 
     function cancelEdit() {
         reset();
+        setValidationErrors({});
         setEditingId(null);
     }
 
@@ -132,9 +212,7 @@ export default function Budgets({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                    <label className="text-sm font-medium">
-                        Select Month:
-                    </label>
+                    <label className="text-sm font-medium">Select Month:</label>
 
                     <select
                         value={month}
@@ -183,8 +261,10 @@ export default function Budgets({
                 </div>
 
                 <form
+                    ref={formRef}
                     onSubmit={submit}
-                    className="space-y-4 rounded-xl border border-orange-200 bg-orange-50/60 p-5 dark:border-orange-900 dark:bg-orange-950/25"
+                    noValidate
+                    className={`space-y-4 rounded-xl border border-orange-200 bg-orange-50/60 p-5 transition-shadow duration-300 dark:border-orange-900 dark:bg-orange-950/25 ${editingId ? 'ring-2 ring-orange-400/40' : ''}`}
                 >
                     <h2 className="text-lg font-semibold">
                         {editingId ? 'Edit Budget' : 'Create Monthly Budget'}
@@ -200,20 +280,32 @@ export default function Budgets({
                                 required
                                 disabled={!!editingId}
                                 value={data.category_id}
-                                onChange={(e) => setData('category_id', e.target.value)}
+                                onChange={(e) => {
+                                    setValidationErrors((current) => ({
+                                        ...current,
+                                        category_id: undefined,
+                                    }));
+                                    clearErrors('category_id');
+                                    setData('category_id', e.target.value);
+                                }}
                                 className="w-full rounded-md border border-input bg-background p-2"
                             >
                                 <option value="">Select category</option>
                                 {categories.map((category) => (
-                                    <option key={category.id} value={category.id}>
+                                    <option
+                                        key={category.id}
+                                        value={category.id}
+                                    >
                                         {category.name}
                                     </option>
                                 ))}
                             </select>
 
-                            {errors.category_id && (
-                                <p className="mt-1 text-sm text-red-500">
-                                    {errors.category_id}
+                            {(validationErrors.category_id ||
+                                errors.category_id) && (
+                                <p className="mt-1 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300">
+                                    {validationErrors.category_id ||
+                                        errors.category_id}
                                 </p>
                             )}
                         </div>
@@ -229,14 +321,21 @@ export default function Budgets({
                                 step="0.01"
                                 required
                                 value={data.amount}
-                                onChange={(e) => setData('amount', e.target.value)}
+                                onChange={(e) => {
+                                    setValidationErrors((current) => ({
+                                        ...current,
+                                        amount: undefined,
+                                    }));
+                                    clearErrors('amount');
+                                    setData('amount', e.target.value);
+                                }}
                                 placeholder="Enter budget amount"
                                 className="w-full rounded-md border border-input bg-background p-2"
                             />
 
-                            {errors.amount && (
-                                <p className="mt-1 text-sm text-red-500">
-                                    {errors.amount}
+                            {(validationErrors.amount || errors.amount) && (
+                                <p className="mt-1 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300">
+                                    {validationErrors.amount || errors.amount}
                                 </p>
                             )}
                         </div>
@@ -246,8 +345,11 @@ export default function Budgets({
                         <button
                             type="submit"
                             disabled={processing}
-                            className="rounded-md bg-primary px-5 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+                            className="inline-flex items-center gap-2 rounded-lg border border-green-100 bg-green-900/90 px-5 py-2 text-white transition-all duration-150 hover:scale-[1.02] hover:bg-green-800 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
                         >
+                            {processing && (
+                                <LoaderCircle className="size-4 animate-spin" />
+                            )}
                             {processing
                                 ? 'Saving...'
                                 : editingId
@@ -259,7 +361,7 @@ export default function Budgets({
                             <button
                                 type="button"
                                 onClick={cancelEdit}
-                                className="rounded-md border border-border px-5 py-2 text-sm"
+                                className="rounded-md border border-border px-5 py-2 text-sm transition-all duration-150 hover:scale-[1.02] hover:bg-muted active:scale-[0.98]"
                             >
                                 Cancel
                             </button>
@@ -283,9 +385,10 @@ export default function Budgets({
                         </div>
                     ) : (
                         budgets.map((budget) => {
-                            const percentage = budget.amount > 0
-                                ? (budget.spent / budget.amount) * 100
-                                : 0;
+                            const percentage =
+                                budget.amount > 0
+                                    ? (budget.spent / budget.amount) * 100
+                                    : 0;
 
                             const isOverBudget = budget.spent > budget.amount;
 
@@ -300,21 +403,26 @@ export default function Budgets({
                                                 {budget.category}
                                             </h3>
                                             <p className="text-sm text-muted-foreground">
-                                                {formatMoney(budget.spent)} spent of{' '}
+                                                {formatMoney(budget.spent)}{' '}
+                                                spent of{' '}
                                                 {formatMoney(budget.amount)}
                                             </p>
                                         </div>
 
                                         <div className="text-right">
-                                            <p className={`font-semibold ${
-                                                isOverBudget
-                                                    ? 'text-red-500'
-                                                    : 'text-green-600'
-                                            }`}>
+                                            <p
+                                                className={`font-semibold ${
+                                                    isOverBudget
+                                                        ? 'text-red-500'
+                                                        : 'text-green-600'
+                                                }`}
+                                            >
                                                 {formatMoney(budget.remaining)}
                                             </p>
                                             <p className="text-xs text-muted-foreground">
-                                                {isOverBudget ? 'Over budget' : 'Remaining'}
+                                                {isOverBudget
+                                                    ? 'Over budget'
+                                                    : 'Remaining'}
                                             </p>
                                         </div>
                                     </div>
@@ -340,16 +448,20 @@ export default function Budgets({
                                         <div className="flex gap-3">
                                             <button
                                                 type="button"
-                                                onClick={() => editBudget(budget)}
-                                                className="text-primary hover:underline"
+                                                onClick={() =>
+                                                    editBudget(budget)
+                                                }
+                                                className="rounded px-2 py-1 text-primary transition-all duration-150 hover:scale-[1.03] hover:bg-primary/10 active:scale-[0.97]"
                                             >
                                                 Edit
                                             </button>
 
                                             <button
                                                 type="button"
-                                                onClick={() => deleteBudget(budget.id)}
-                                                className="text-red-500 hover:underline"
+                                                onClick={() =>
+                                                    setDeleteId(budget.id)
+                                                }
+                                                className="rounded px-2 py-1 text-red-600 transition-all duration-150 hover:scale-[1.03] hover:bg-red-500/10 active:scale-[0.97]"
                                             >
                                                 Delete
                                             </button>
@@ -361,6 +473,14 @@ export default function Budgets({
                     )}
                 </div>
             </div>
+            <ConfirmDeleteDialog
+                open={deleteId !== null}
+                onOpenChange={(open) => !open && setDeleteId(null)}
+                title="Delete this budget?"
+                description="This budget will be permanently removed. This action cannot be undone."
+                processing={deleting}
+                onConfirm={deleteBudget}
+            />
         </>
     );
 }

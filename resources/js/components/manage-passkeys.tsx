@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { KeyRound } from 'lucide-react';
 import { destroy } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyRegistrationController';
+import { showRequestFailure } from '@/components/action-feedback';
 import Heading from '@/components/heading';
 import PasskeyItem from '@/components/passkey-item';
 import PasskeyRegistration from '@/components/passkey-register';
@@ -28,10 +29,21 @@ const EmptyState = () => {
 export default function ManagePasskeys(props: Props) {
     const passkeys = props.passkeys ?? [];
 
-    const handleDelete = (id: number, onError: () => void) => {
+    const handleDelete = (
+        id: number,
+        callbacks: {
+            onError: (errors: Record<string, string>) => void;
+            onSuccess: () => void;
+            onFinish: () => void;
+        },
+    ) => {
         router.delete(destroy.url(id), {
             preserveScroll: true,
-            onError,
+            onError: callbacks.onError,
+            onSuccess: callbacks.onSuccess,
+            onFinish: callbacks.onFinish,
+            onHttpException: showRequestFailure,
+            onNetworkError: showRequestFailure,
         });
     };
 

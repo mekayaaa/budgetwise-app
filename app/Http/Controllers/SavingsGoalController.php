@@ -43,6 +43,7 @@ class SavingsGoalController extends Controller
                 $goal->contributions()->create([
                     'amount' => $goal->current_amount,
                     'note' => 'Starting savings',
+                    'contribution_date' => today()->toDateString(),
                 ]);
             }
         });
@@ -82,6 +83,7 @@ class SavingsGoalController extends Controller
         DB::transaction(function () use ($goal, $validated): void {
             $goal->contributions()->create([
                 'amount' => $validated['amount'],
+                'contribution_date' => today()->toDateString(),
             ]);
 
             $goal->increment('current_amount', $validated['amount']);

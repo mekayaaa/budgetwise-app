@@ -10,12 +10,14 @@ class SavingsGoalContribution extends Model
     protected $fillable = [
         'amount',
         'note',
+        'contribution_date',
     ];
 
     protected function casts(): array
     {
         return [
             'amount' => 'decimal:2',
+            'contribution_date' => 'date:Y-m-d',
         ];
     }
 
