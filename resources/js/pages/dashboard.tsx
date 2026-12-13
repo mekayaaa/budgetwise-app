@@ -93,6 +93,47 @@ export default function Dashboard({
                     </p>
                 </div>
 
+                                {/* Quick Actions */}
+                <section className="rounded-xl border bg-card p-5">
+                    <h2 className="mb-4 text-lg font-semibold">
+                        Quick Actions
+                    </h2>
+
+                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                        <a
+                            href="/transactions"
+                            className="flex items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-3 text-sm font-medium text-white transition hover:bg-green-700"
+                        >
+                            <ArrowUpRight className="size-4" />
+                            Add Income
+                        </a>
+
+                        <a
+                            href="/transactions"
+                            className="flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-3 text-sm font-medium text-white transition hover:bg-red-700"
+                        >
+                            <ArrowDownRight className="size-4" />
+                            Add Expense
+                        </a>
+
+                        <a
+                            href="/budgets"
+                            className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90"
+                        >
+                            <Wallet className="size-4" />
+                            Create Budget
+                        </a>
+
+                        <a
+                            href="/savings-goals"
+                            className="flex items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-medium transition hover:bg-muted"
+                        >
+                            <PiggyBank className="size-4" />
+                            Add Savings Goal
+                        </a>
+                    </div>
+                </section>
+
                 {/* Financial Summary */}
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     <div className="rounded-xl border bg-card p-5">
@@ -202,12 +243,21 @@ export default function Dashboard({
                 {/* Recent Transactions and Budgets */}
                 <div className="grid gap-6 xl:grid-cols-2">
                     <section className="rounded-xl border bg-card p-5">
-                        <div className="mb-4 flex items-center gap-2">
-                            <Receipt className="size-5 text-primary" />
-                            <h2 className="text-lg font-semibold">
-                                Recent Transactions
-                            </h2>
-                        </div>
+                        <div className="mb-4 flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-2">
+                                <Receipt className="size-5 text-primary" />
+                                <h2 className="text-lg font-semibold">
+                                    Recent Transactions
+                                </h2>
+                            </div>
+
+    <a
+        href="/transactions"
+        className="text-sm font-medium text-primary hover:underline"
+    >
+        View All →
+    </a>
+</div>
 
                         {recentTransactions.length === 0 ? (
                             <p className="py-8 text-center text-sm text-muted-foreground">
