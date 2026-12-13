@@ -2,20 +2,20 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
-type SavingsGoal = {
-    id: number;
-    title: string;
-    target_amount: number;
-    current_amount: number;
-    target_date: string | null;
-    contributions: Contribution[];
-};
-
 type Contribution = {
     id: number;
     amount: number | string;
     note: string | null;
     created_at: string;
+};
+
+type SavingsGoal = {
+    id: number;
+    title: string;
+    target_amount: number | string;
+    current_amount: number | string;
+    target_date: string | null;
+    contributions: Contribution[];
 };
 
 type PageProps = {
@@ -43,10 +43,23 @@ export default function SavingsGoals({ goals }: PageProps) {
     } = useForm({ amount: '' });
 
     const formatMoney = (amount: number) =>
-        `\u20B1${amount.toLocaleString('en-PH', {
+        `₱${amount.toLocaleString('en-PH', {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
         })}`;
+
+    const formatDate = (date: string | null) => {
+        if (!date) return 'No target date';
+
+        const dateOnly = date.substring(0, 10);
+        const [year, month, day] = dateOnly.split('-').map(Number);
+
+        return new Date(year, month - 1, day).toLocaleDateString('en-PH', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+        });
+    };
 
     const totalTarget = goals.reduce(
         (total, goal) => total + Number(goal.target_amount),
@@ -58,22 +71,6 @@ export default function SavingsGoals({ goals }: PageProps) {
         0,
     );
 
-    const startEdit = (goal: SavingsGoal) => {
-        setEditingGoal(goal.id);
-        setData({
-            title: goal.title,
-            target_amount: String(goal.target_amount),
-            current_amount: String(goal.current_amount),
-            target_date: goal.target_date ?? '',
-        });
-    };
-
-    const cancelEdit = () => {
-        setEditingGoal(null);
-        reset();
-        clearForm();
-    };
-
     const clearForm = () => {
         setData({
             title: '',
@@ -81,6 +78,22 @@ export default function SavingsGoals({ goals }: PageProps) {
             current_amount: '0',
             target_date: '',
         });
+    };
+
+    const startEdit = (goal: SavingsGoal) => {
+        setEditingGoal(goal.id);
+        setData({
+            title: goal.title,
+            target_amount: String(goal.target_amount),
+            current_amount: String(goal.current_amount),
+            target_date: goal.target_date?.substring(0, 10) ?? '',
+        });
+    };
+
+    const cancelEdit = () => {
+        setEditingGoal(null);
+        reset();
+        clearForm();
     };
 
     const submit = (event: React.FormEvent) => {
@@ -136,32 +149,21 @@ export default function SavingsGoals({ goals }: PageProps) {
 
                 <div className="grid gap-4 md:grid-cols-2">
                     <div className="rounded-xl border p-5">
-                        <p className="text-sm text-muted-foreground">
-                            Total Target
-                        </p>
+                        <p className="text-sm text-muted-foreground">Total Target</p>
                         <h2 className="mt-2 text-2xl font-bold">
-                            ₱{totalTarget.toLocaleString('en-PH', {
-                                minimumFractionDigits: 2,
-                            })}
+                            {formatMoney(totalTarget)}
                         </h2>
                     </div>
 
                     <div className="rounded-xl border p-5">
-                        <p className="text-sm text-muted-foreground">
-                            Total Saved
-                        </p>
+                        <p className="text-sm text-muted-foreground">Total Saved</p>
                         <h2 className="mt-2 text-2xl font-bold text-green-600">
-                            ₱{totalSaved.toLocaleString('en-PH', {
-                                minimumFractionDigits: 2,
-                            })}
+                            {formatMoney(totalSaved)}
                         </h2>
                     </div>
                 </div>
 
-                <form
-                    onSubmit={submit}
-                    className="space-y-4 rounded-xl border p-5"
-                >
+                <form onSubmit={submit} className="space-y-4 rounded-xl border p-5">
                     <h2 className="text-lg font-semibold">
                         {editingGoal ? 'Edit Savings Goal' : 'Create Savings Goal'}
                     </h2>
@@ -193,16 +195,12 @@ export default function SavingsGoals({ goals }: PageProps) {
                                 min="0.01"
                                 step="0.01"
                                 value={data.target_amount}
-                                onChange={(e) =>
-                                    setData('target_amount', e.target.value)
-                                }
+                                onChange={(e) => setData('target_amount', e.target.value)}
                                 className="w-full rounded-lg border bg-background p-2"
                                 required
                             />
                             {errors.target_amount && (
-                                <p className="text-sm text-red-500">
-                                    {errors.target_amount}
-                                </p>
+                                <p className="text-sm text-red-500">{errors.target_amount}</p>
                             )}
                         </div>
 
@@ -216,16 +214,12 @@ export default function SavingsGoals({ goals }: PageProps) {
                                 step="0.01"
                                 disabled={!!editingGoal}
                                 value={data.current_amount}
-                                onChange={(e) =>
-                                    setData('current_amount', e.target.value)
-                                }
+                                onChange={(e) => setData('current_amount', e.target.value)}
                                 className="w-full rounded-lg border bg-background p-2"
                                 required
                             />
                             {errors.current_amount && (
-                                <p className="text-sm text-red-500">
-                                    {errors.current_amount}
-                                </p>
+                                <p className="text-sm text-red-500">{errors.current_amount}</p>
                             )}
                         </div>
                     </div>
@@ -237,15 +231,11 @@ export default function SavingsGoals({ goals }: PageProps) {
                         <input
                             type="date"
                             value={data.target_date}
-                            onChange={(e) =>
-                                setData('target_date', e.target.value)
-                            }
+                            onChange={(e) => setData('target_date', e.target.value)}
                             className="w-full rounded-lg border bg-background p-2"
                         />
                         {errors.target_date && (
-                            <p className="text-sm text-red-500">
-                                {errors.target_date}
-                            </p>
+                            <p className="text-sm text-red-500">{errors.target_date}</p>
                         )}
                     </div>
 
@@ -275,15 +265,11 @@ export default function SavingsGoals({ goals }: PageProps) {
                 </form>
 
                 <section className="space-y-4">
-                    <h2 className="text-lg font-semibold">
-                        Your Savings Goals
-                    </h2>
+                    <h2 className="text-lg font-semibold">Your Savings Goals</h2>
 
                     {goals.length === 0 ? (
                         <div className="rounded-xl border p-8 text-center">
-                            <p className="font-medium">
-                                No savings goals yet.
-                            </p>
+                            <p className="font-medium">No savings goals yet.</p>
                             <p className="mt-1 text-sm text-muted-foreground">
                                 Create your first savings goal above.
                             </p>
@@ -306,13 +292,9 @@ export default function SavingsGoals({ goals }: PageProps) {
                                     >
                                         <div className="flex items-start justify-between gap-3">
                                             <div>
-                                                <h3 className="font-semibold">
-                                                    {goal.title}
-                                                </h3>
+                                                <h3 className="font-semibold">{goal.title}</h3>
                                                 <p className="text-sm text-muted-foreground">
-                                                    {goal.target_date
-                                                        ? `Target date: ${goal.target_date}`
-                                                        : 'No target date'}
+                                                    Target date: {formatDate(goal.target_date)}
                                                 </p>
                                             </div>
 
@@ -329,21 +311,19 @@ export default function SavingsGoals({ goals }: PageProps) {
                                         </div>
 
                                         <div className="flex justify-between gap-2 text-sm">
-                                            <span>
-                                                ₱{saved.toLocaleString('en-PH', {
-                                                    minimumFractionDigits: 2,
-                                                })} saved
-                                            </span>
+                                            <span>{formatMoney(saved)} saved</span>
                                             <span className="text-muted-foreground">
-                                                of ₱{target.toLocaleString('en-PH', {
-                                                    minimumFractionDigits: 2,
-                                                })}
+                                                of {formatMoney(target)}
                                             </span>
                                         </div>
 
                                         <div className="flex items-center justify-between gap-2 text-sm">
-                                            <span className="text-muted-foreground">Remaining</span>
-                                            <span className="font-medium">{formatMoney(remaining)}</span>
+                                            <span className="text-muted-foreground">
+                                                Remaining
+                                            </span>
+                                            <span className="font-medium">
+                                                {formatMoney(remaining)}
+                                            </span>
                                         </div>
 
                                         {addingMoneyGoal === goal.id && (
@@ -354,6 +334,7 @@ export default function SavingsGoals({ goals }: PageProps) {
                                                 <label className="block text-sm font-medium">
                                                     Amount to add
                                                 </label>
+
                                                 <div className="flex gap-2">
                                                     <input
                                                         type="number"
@@ -361,20 +342,27 @@ export default function SavingsGoals({ goals }: PageProps) {
                                                         step="0.01"
                                                         value={contributionData.amount}
                                                         onChange={(event) =>
-                                                            setContributionData('amount', event.target.value)
+                                                            setContributionData(
+                                                                'amount',
+                                                                event.target.value,
+                                                            )
                                                         }
                                                         className="min-w-0 flex-1 rounded-lg border bg-background p-2"
                                                         placeholder="Enter amount"
                                                         required
                                                     />
+
                                                     <button
                                                         type="submit"
                                                         disabled={contributionProcessing}
                                                         className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
                                                     >
-                                                        {contributionProcessing ? 'Saving...' : 'Save'}
+                                                        {contributionProcessing
+                                                            ? 'Saving...'
+                                                            : 'Save'}
                                                     </button>
                                                 </div>
+
                                                 {contributionErrors.amount && (
                                                     <p className="text-sm text-red-500">
                                                         {contributionErrors.amount}
@@ -385,9 +373,10 @@ export default function SavingsGoals({ goals }: PageProps) {
 
                                         <details className="rounded-lg border p-3">
                                             <summary className="cursor-pointer text-sm font-medium">
-                                                Contribution history ({goal.contributions.length})
+                                                Contribution history ({goal.contributions?.length ?? 0})
                                             </summary>
-                                            {goal.contributions.length === 0 ? (
+
+                                            {!goal.contributions?.length ? (
                                                 <p className="mt-3 text-sm text-muted-foreground">
                                                     No contributions recorded yet.
                                                 </p>
@@ -401,9 +390,10 @@ export default function SavingsGoals({ goals }: PageProps) {
                                                             <span>
                                                                 {contribution.note || 'Contribution'}
                                                                 <span className="ml-2 text-muted-foreground">
-                                                                    {new Date(contribution.created_at).toLocaleDateString()}
+                                                                    {formatDate(contribution.created_at)}
                                                                 </span>
                                                             </span>
+
                                                             <span className="shrink-0 font-medium">
                                                                 {formatMoney(Number(contribution.amount))}
                                                             </span>
@@ -419,13 +409,18 @@ export default function SavingsGoals({ goals }: PageProps) {
                                                 onClick={() => {
                                                     resetContribution();
                                                     setAddingMoneyGoal(
-                                                        addingMoneyGoal === goal.id ? null : goal.id,
+                                                        addingMoneyGoal === goal.id
+                                                            ? null
+                                                            : goal.id,
                                                     );
                                                 }}
                                                 className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground"
                                             >
-                                                {addingMoneyGoal === goal.id ? 'Cancel Add Money' : 'Add Money'}
+                                                {addingMoneyGoal === goal.id
+                                                    ? 'Cancel Add Money'
+                                                    : 'Add Money'}
                                             </button>
+
                                             <button
                                                 type="button"
                                                 onClick={() => startEdit(goal)}
