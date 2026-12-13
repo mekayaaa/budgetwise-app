@@ -5,7 +5,6 @@ import {
     LayoutGrid,
     PiggyBank,
     Receipt,
-    Target,
     Wallet,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
