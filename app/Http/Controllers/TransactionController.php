@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Transaction;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-use Illuminate\Http\RedirectResponse;
 
 class TransactionController extends Controller
 {
@@ -39,7 +39,7 @@ class TransactionController extends Controller
 
         $category = $request->user()
             ->categories()
-            ->findOrFail($validated['category_id']);
+            ->whereKey($validated['category_id'])->firstOrFail();
 
         if ($category->type !== $validated['type']) {
             return back()->withErrors([
@@ -69,7 +69,7 @@ class TransactionController extends Controller
 
         $category = $request->user()
             ->categories()
-            ->findOrFail($validated['category_id']);
+            ->whereKey($validated['category_id'])->firstOrFail();
 
         if ($category->type !== $validated['type']) {
             return back()->withErrors([

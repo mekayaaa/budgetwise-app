@@ -1,4 +1,3 @@
-
 import { Head } from '@inertiajs/react';
 import { dashboard } from '@/routes';
 import {
@@ -73,10 +72,7 @@ export default function Dashboard({
     savingsGoals,
 }: PageProps) {
     const maxMonthlyValue = Math.max(
-        ...monthlyOverview.flatMap((item) => [
-            item.income,
-            item.expenses,
-        ]),
+        ...monthlyOverview.flatMap((item) => [item.income, item.expenses]),
         1,
     );
 
@@ -85,7 +81,6 @@ export default function Dashboard({
             <Head title="Dashboard" />
 
             <div className="flex flex-col gap-6 p-4 md:p-6">
-
                 {/* Welcome */}
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight">
@@ -139,7 +134,6 @@ export default function Dashboard({
 
                 {/* Financial Summary */}
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-
                     <div className="rounded-xl border bg-card p-5">
                         <div className="flex items-center justify-between">
                             <p className="text-sm text-muted-foreground">
@@ -215,7 +209,9 @@ export default function Dashboard({
                                         className="w-1/3 max-w-8 rounded-t-md bg-green-500"
                                         style={{
                                             height: `${Math.max(
-                                                (item.income / maxMonthlyValue) * 100,
+                                                (item.income /
+                                                    maxMonthlyValue) *
+                                                    100,
                                                 item.income > 0 ? 3 : 0,
                                             )}%`,
                                         }}
@@ -226,7 +222,9 @@ export default function Dashboard({
                                         className="w-1/3 max-w-8 rounded-t-md bg-red-500"
                                         style={{
                                             height: `${Math.max(
-                                                (item.expenses / maxMonthlyValue) * 100,
+                                                (item.expenses /
+                                                    maxMonthlyValue) *
+                                                    100,
                                                 item.expenses > 0 ? 3 : 0,
                                             )}%`,
                                         }}
@@ -255,7 +253,6 @@ export default function Dashboard({
 
                 {/* Recent Transactions and Budgets */}
                 <div className="grid gap-6 xl:grid-cols-2">
-
                     {/* Recent Transactions */}
                     <section className="rounded-xl border bg-card p-5">
                         <div className="mb-4 flex items-center justify-between gap-3">
@@ -288,7 +285,8 @@ export default function Dashboard({
                                         <div className="min-w-0">
                                             <p className="truncate text-sm font-medium">
                                                 {transaction.description ||
-                                                    transaction.category?.name ||
+                                                    transaction.category
+                                                        ?.name ||
                                                     'Transaction'}
                                             </p>
 
@@ -317,7 +315,9 @@ export default function Dashboard({
                                             {transaction.type === 'income'
                                                 ? '+'
                                                 : '-'}
-                                            {currency(Number(transaction.amount))}
+                                            {currency(
+                                                Number(transaction.amount),
+                                            )}
                                         </p>
                                     </div>
                                 ))}
@@ -358,7 +358,8 @@ export default function Dashboard({
                                                 className={`h-full rounded-full ${
                                                     budget.percentage >= 100
                                                         ? 'bg-red-500'
-                                                        : budget.percentage >= 80
+                                                        : budget.percentage >=
+                                                            80
                                                           ? 'bg-yellow-500'
                                                           : 'bg-primary'
                                                 }`}
@@ -370,7 +371,8 @@ export default function Dashboard({
 
                                         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                                             <p className="text-xs text-muted-foreground">
-                                                {currency(budget.remaining)} remaining
+                                                {currency(budget.remaining)}{' '}
+                                                remaining
                                             </p>
 
                                             {budget.percentage >= 100 ? (
@@ -398,9 +400,7 @@ export default function Dashboard({
                 <section className="rounded-xl border bg-card p-5">
                     <div className="mb-4 flex items-center gap-2">
                         <PiggyBank className="size-5 text-primary" />
-                        <h2 className="text-lg font-semibold">
-                            Savings Goals
-                        </h2>
+                        <h2 className="text-lg font-semibold">Savings Goals</h2>
                     </div>
 
                     {savingsGoals.length === 0 ? (

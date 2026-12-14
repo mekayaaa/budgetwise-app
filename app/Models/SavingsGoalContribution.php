@@ -21,6 +21,9 @@ class SavingsGoalContribution extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<SavingsGoal, $this>
+     */
     public function savingsGoal(): BelongsTo
     {
         return $this->belongsTo(SavingsGoal::class);

@@ -25,11 +25,17 @@ class SavingsGoal extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return HasMany<SavingsGoalContribution, $this>
+     */
     public function contributions(): HasMany
     {
         return $this->hasMany(SavingsGoalContribution::class);

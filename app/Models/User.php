@@ -3,11 +3,11 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -50,23 +50,44 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             /* @end-chisel-2fa */
         ];
     }
+
+    /**
+     * @return HasMany<Category, $this>
+     */
     public function categories(): HasMany
     {
         return $this->hasMany(Category::class);
     }
 
+    /**
+     * @return HasMany<Transaction, $this>
+     */
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
     }
 
+    /**
+     * @return HasMany<Budget, $this>
+     */
     public function budgets(): HasMany
     {
         return $this->hasMany(Budget::class);
     }
 
+    /**
+     * @return HasMany<SavingsGoal, $this>
+     */
     public function savingsGoals(): HasMany
     {
         return $this->hasMany(SavingsGoal::class);
+    }
+
+    /**
+     * @return HasMany<InflationNote, $this>
+     */
+    public function inflationNotes(): HasMany
+    {
+        return $this->hasMany(InflationNote::class);
     }
 }

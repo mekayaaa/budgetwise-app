@@ -16,9 +16,9 @@ return new class extends Migration
                 ->constrained()
                 ->cascadeOnDelete();
 
-         	   $table->foreignId('category_id')
-   		 	->constrained()
-    			->cascadeOnDelete();
+            $table->foreignId('category_id')
+                ->constrained()
+                ->cascadeOnDelete();
 
             $table->decimal('amount', 12, 2);
             $table->unsignedTinyInteger('month');

@@ -35,8 +35,7 @@ class DashboardController extends Controller
                 $date = now()->startOfMonth()->subMonths($monthsAgo);
 
                 $transactions = $monthlyTransactions->filter(
-                    fn ($transaction) =>
-                        Carbon::parse($transaction->transaction_date)->format('Y-m')
+                    fn ($transaction) => Carbon::parse($transaction->transaction_date)->format('Y-m')
                         === $date->format('Y-m')
                 );
 
@@ -74,7 +73,7 @@ class DashboardController extends Controller
 
             return [
                 'id' => $budget->id,
-                'category' => $budget->category?->name ?? 'Uncategorized',
+                'category' => $budget->category->name,
                 'amount' => $amount,
                 'spent' => $spent,
                 'remaining' => $amount - $spent,
@@ -125,4 +124,3 @@ class DashboardController extends Controller
         ]);
     }
 }
-
