@@ -208,6 +208,7 @@ php artisan insights:benchmark
 ## Project structure
 
 ```text
+script.md                                          # 8–10 minute presentation script
 app/
   Console/Commands/BenchmarkInflationInsights.php  # performance measurement
   Http/Controllers/EconomicInsightController.php   # API page + pagination
@@ -234,25 +235,7 @@ Replace the names with your group members before submission.
 
 | Role                         | Member | Responsibilities                                           |
 | ---------------------------- | ------ | ---------------------------------------------------------- |
-| Project Lead / QA Lead       | _Name_ | Coordination, testing, responsive checks, final validation |
-| Technical Lead (Backend)     | _Name_ | Laravel, PostgreSQL, API integration, caching, auth        |
-| Technical Lead (Frontend)    | _Name_ | React/Inertia, components, pagination, interactivity       |
-| Documentation & Styling Lead | _Name_ | Report, README, UI consistency, responsive styling         |
-
----
-
-## Demo flow
-
-1. Register a new account and verify the email.
-2. Show the dashboard summary, budgets, and recent transactions.
-3. Add, edit, and delete a transaction.
-4. Open **Economic Insights** and walk through sections 1–3.
-5. Paginate the historical chart.
-6. Add a note to a year, edit it, then delete it.
-7. Show the fallback behavior by stopping the API request or using the test suite.
-
-## Known limitations
-
-- World Bank annual values may be revised; notes store the rate as a snapshot at the time they were written.
-- National CPI is not a household-specific inflation measure, and the calculator is explicitly illustrative.
-- The page uses server-side pagination rather than infinite scroll; this keeps the payload small and the behavior testable.
+| Project Lead / QA Lead       | Abad & Allorin | Coordination, testing, responsive checks, final validation |
+| Technical Lead (Backend)     | Abad & Allorin | Laravel, PostgreSQL, API integration, caching, auth        |
+| Technical Lead (Frontend)    | Allorin & Abad | React/Inertia, components, pagination, interactivity       |
+| Documentation & Styling Lead | Abad & Allorin | Report, README, UI consistency, responsive styling         |
